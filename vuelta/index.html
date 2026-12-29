@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>LOCKNOT · Conectando con Mercado Libre</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0B2B21; color: #F6F4EF;
+         font: 18px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-align: center; }
+  .caja { max-width: 520px; padding: 32px 24px; }
+  .marca { font-weight: 800; letter-spacing: .08em; color: #FF6B1A; font-size: 15px; }
+  h1 { font-size: 26px; margin: 12px 0; }
+  code { display: block; margin: 16px auto; padding: 12px; background: #F6F4EF; color: #0B2B21; border-radius: 6px;
+         font-size: 15px; word-break: break-all; }
+  button { font: inherit; font-weight: 700; padding: 12px 22px; border: 0; border-radius: 6px; background: #FF6B1A;
+           color: #0B2B21; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <div class="marca">LOCKNOT</div>
+  <h1 id="titulo">Conectando con Mercado Libre…</h1>
+  <p id="texto">Un segundo: te llevamos de vuelta a la compu.</p>
+  <div id="respaldo" hidden>
+    <p>Si la ventana de LOCKNOT en la compu no lo tomó, tocá el botón y volvé a esa ventana.</p>
+    <code id="codigo"></code>
+    <button id="copiar" type="button">Copiar el código</button>
+  </div>
+</div>
+<script>
+  // Mercado Libre vuelve acá con ?code=…&state=… (o ?error=…). La compu escucha en 127.0.0.1:8765
+  // (_herramientas/meli/meli_api.py conectar). El código solo no sirve: hace falta la clave que quedó en la compu.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var codigo = q.get("code"), error = q.get("error");
+    var titulo = document.getElementById("titulo"), texto = document.getElementById("texto");
+    if (error) {
+      titulo.textContent = "No se autorizó la conexión";
+      texto.textContent = "Volvé a intentarlo desde la compu.";
+      return;
+    }
+    if (!codigo) {
+      titulo.textContent = "LOCKNOT · Mercado Libre";
+      texto.textContent = "Esta página solo se usa al conectar la cuenta.";
+      return;
+    }
+    if (sessionStorage.getItem("ya_volvio") === location.search) {
+      titulo.textContent = "Falta un paso";
+      texto.hidden = true;
+      document.getElementById("codigo").textContent = codigo;
+      document.getElementById("respaldo").hidden = false;
+      document.getElementById("copiar").onclick = function () {
+        navigator.clipboard.writeText(codigo).then(function () {
+          document.getElementById("copiar").textContent = "Copiado: volvé a la ventana de la compu";
+        });
+      };
+      return;
+    }
+    sessionStorage.setItem("ya_volvio", location.search);
+    location.replace("http://127.0.0.1:8765/vuelta" + location.search);
+  })();
+</script>
+</body>
+</html>
